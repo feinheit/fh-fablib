@@ -5,6 +5,11 @@ Change log
 Next version
 ~~~~~~~~~~~~
 
+- Stopped injecting core-js polyfills in the rspack library's swc rules. The
+  ``browserslist:defaults`` target doesn't need them, projects don't install
+  core-js, and rspack 2.3.4 started adding imports (even for
+  ``Array.prototype.includes``) which then failed to resolve.
+
 1.0.20260817
 ~~~~~~~~~~~~
 
