@@ -557,12 +557,17 @@ def update(ctx):
 
     _concurrently(
         ctx,
-        [
-            "uv sync" if config._uv_project else "uv pip install -r requirements.txt",
-            "git submodule update --init",
-            'find . -name "*.pyc" -delete',
-            config.run_mise("yarn"),
-        ],
+        filter(
+            None,
+            [
+                "uv sync"
+                if config._uv_project
+                else "uv pip install -r requirements.txt",
+                "git submodule update --init",
+                'find . -name "*.pyc" -delete',
+                config.run_mise("yarn") if (_base / "yarn.lock").exists() else None,
+            ],
+        ),
     )
     run_local(ctx, f"{config._manage()} migrate", warn=True)
     run_local(ctx, "prek install -f")
