@@ -8,7 +8,7 @@ dynamic = ["version"]
 description = "fh-fablib"
 readme = "README.rst"
 license = {text = "BSD-3-Clause"}
-requires-python = ">=3.9"
+requires-python = ">=3.11"
 authors = [
     { name = "Matthias Kestenholz", email = "mk@feinheit.ch" },
 ]
@@ -32,7 +32,7 @@ path = "fh_fablib/__init__.py"
 [tool.ruff]
 fix = true
 show-fixes = true
-target-version = "py39"
+target-version = "py311"
 
 [tool.ruff.lint]
 extend-select = [

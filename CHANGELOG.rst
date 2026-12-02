@@ -9,6 +9,9 @@ Next version
   ``browserslist:defaults`` target doesn't need them, projects don't install
   core-js, and rspack 2.3.4 started adding imports (even for
   ``Array.prototype.includes``) which then failed to resolve.
+- Raised the minimum Python version to 3.11. Fabfiles may use ``tomllib``
+  and other 3.11 features, and ``uv tool install`` would otherwise happily
+  pick the macOS system Python 3.9.
 
 1.0.20260817
 ~~~~~~~~~~~~
