@@ -32,9 +32,13 @@ Usage
 
        ns = fl.Collection(*fl.GENERAL, *fl.NINE, *environments)
 
-4. Run ``fl hook`` to provide a default `prek
-   <https://pypi.org/project/prek/>`__ configuration (or ``fl hook --force`` to
-   override the dotfiles).
+4. Run ``fl hook`` to install the `prek <https://pypi.org/project/prek/>`__
+   hook. fh-fablib doesn't add or update any files in the project; the
+   templates (``rspack.library.js``, ``.editorconfig``) are in
+   `docs/vorlagen/ <https://github.com/feinheit/argocd/tree/main/docs/vorlagen>`__
+   in the argocd repository, the steps for upgrading a project in
+   ``docs/modernisierung.md`` next to them. Please contribute improvements
+   to the templates back there.
 
 5. Run ``fl --list`` to get a list of commands.
 
@@ -217,7 +221,8 @@ Helpers
 - ``_git_connection()``: A ``Connection`` to the configured host which
   forwards the agent. ``Connection`` doesn't forward it by default; use
   this only for Git commands which access the remote repository.
-- ``require(version)``: Terminate if fh_fablib is older.
+- ``require(version)``: Terminate if fh_fablib is older. Doesn't change
+  the fabfile when fh_fablib is newer.
 - ``terminate(msg)``: Terminate processing with an error message.
 
 

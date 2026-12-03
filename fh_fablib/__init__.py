@@ -126,27 +126,6 @@ def _find_base():
 def require(version):
     if __version__ < version:
         terminate(f"fh_fablib version {version} required (you have {__version__})")
-    if __version__ > version:
-        path = Path.cwd() / "fabfile.py"
-        if path.is_file() and (old := path.read_text()):
-            new = "".join(
-                (
-                    f'fl.require("{__version__}")\n'
-                    if line.startswith("fl.require")
-                    else line
-                )
-                for line in old.splitlines(keepends=True)
-            )
-            if new != old:
-                path.write_text(new)
-                _update_dotfiles()
-                warning(
-                    "The fabfile and dotfiles have been updated automatically.\n\n"
-                    "*******************************************\n"
-                    "PLEASE CHECK THE RESULTS BEFORE COMMITTING!\n"
-                    "Especially, remove the webpack or rspack library if you don't need it!\n"
-                    "*******************************************\n"
-                )
 
 
 def run(c, *a, **kw):
@@ -331,20 +310,9 @@ for job in $(jobs -p); do wait $job; done
         run_local(ctx, f"bash {f.name}", replace_env=False)
 
 
-def _update_dotfiles():
-    source = Path(__file__).parent / "dotfiles"
-    target = config.base
-    for s in sorted(source.glob("*")):
-        t = target / s.name
-        shutil.copy(s, t)
-
-
-@task(auto_shortflags=False, help={"force": "Overwrite existing prek files"})
-def hook(ctx, force=False):
-    """
-    Add default prek configuration and install hook running coding style checks
-    """
-    _update_dotfiles()
+@task
+def hook(ctx):
+    """Install the prek hook running coding style checks"""
     run_local(ctx, "prek install -f")
 
 

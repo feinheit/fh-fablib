@@ -5,6 +5,14 @@ Change log
 Next version
 ~~~~~~~~~~~~
 
+- Removed the automatic dotfile updates. ``fl.require()`` used to rewrite
+  the version in ``fabfile.py`` and copy ``rspack.library.js`` and
+  ``.editorconfig`` into the project whenever fh-fablib was newer, without
+  asking, even if the command then failed, and it overwrote project-specific
+  changes such as an ``exclude`` for Foundation. Now it only checks the
+  minimum version, and ``fl hook`` only installs the prek hook (``--force``
+  is gone). The templates and the upgrade steps moved to
+  ``docs/modernisierung.md`` in the argocd repository.
 - Stopped forwarding the SSH agent by default. Previously every
   ``Connection`` forwarded it, so root on the server (or any code running
   there as our user, e.g. package install scripts during ``uv sync``)
