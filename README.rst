@@ -221,8 +221,8 @@ Helpers
 - ``_git_connection()``: A ``Connection`` to the configured host which
   forwards the agent. ``Connection`` doesn't forward it by default; use
   this only for Git commands which access the remote repository.
-- ``require(version)``: Terminate if fh_fablib is older. Doesn't change
-  the fabfile when fh_fablib is newer.
+- ``require(version)``: Terminate if fh_fablib is older. Updates the
+  version in ``fabfile.py`` if fh_fablib is newer.
 - ``terminate(msg)``: Terminate processing with an error message.
 
 

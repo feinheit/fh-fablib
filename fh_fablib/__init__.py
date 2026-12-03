@@ -126,6 +126,20 @@ def _find_base():
 def require(version):
     if __version__ < version:
         terminate(f"fh_fablib version {version} required (you have {__version__})")
+    if __version__ > version:
+        path = Path.cwd() / "fabfile.py"
+        if path.is_file() and (old := path.read_text()):
+            new = "".join(
+                (
+                    f'fl.require("{__version__}")\n'
+                    if line.startswith("fl.require")
+                    else line
+                )
+                for line in old.splitlines(keepends=True)
+            )
+            if new != old:
+                path.write_text(new)
+                warning(f"fabfile.py now requires fh_fablib {__version__}.")
 
 
 def run(c, *a, **kw):
