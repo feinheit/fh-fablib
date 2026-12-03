@@ -214,6 +214,9 @@ Helpers
   concurrently and wait for all of them to terminate (or Ctrl-C).
 - ``_random_string(length, chars=None)``: Return a random string of
   length, suitable for generating secret keys etc.
+- ``_git_connection()``: A ``Connection`` to the configured host which
+  forwards the agent. ``Connection`` doesn't forward it by default; use
+  this only for Git commands which access the remote repository.
 - ``require(version)``: Terminate if fh_fablib is older.
 - ``terminate(msg)``: Terminate processing with an error message.
 
@@ -221,7 +224,10 @@ Helpers
 Deployment
 ~~~~~~~~~~
 
-- ``_deploy_django``: Update the Git checkout, update the virtualenv.
+- ``_deploy_git``: Update the Git checkout over a separate connection
+  which forwards the agent.
+- ``_deploy_django``: Update the Git checkout (using ``_deploy_git``),
+  update the virtualenv.
 - ``_deploy_staticfiles``: Collect staticfiles.
 - ``_rsync_static``: rsync the local ``static/`` folder to the remote,
   optionally deleting everything which doesn't exist locally.

@@ -229,11 +229,23 @@ def environment(name, cfg, **kwargs):
 
 
 class Connection(Connection):
-    """Connection subclass which always forwards the agent by default"""
+    """Connection subclass which doesn't forward the agent by default
+
+    Anyone with root access on the server (or any code running there as our
+    user, e.g. package install scripts) can use a forwarded agent to log in
+    elsewhere or to sign commits. Use ``_git_connection()`` for the Git
+    commands which need it instead.
+    """
 
     def __init__(self, *args, **kwargs):
-        kwargs.setdefault("forward_agent", True)
+        kwargs.setdefault("forward_agent", False)
         super().__init__(*args, **kwargs)
+
+
+def _git_connection():
+    """Short-lived connection which forwards the agent, for Git commands
+    which access the remote repository from the server"""
+    return Connection(config.host, forward_agent=True)
 
 
 def _random_string(length, *, chars=None):
@@ -840,7 +852,7 @@ def nine_disable(ctx):
 def nine_checkout(ctx):
     """Checkout the repository on the server"""
     repo = run(ctx, "git config remote.origin.url", hide=True).stdout.strip()
-    with Connection(config.host) as conn:
+    with _git_connection() as conn:
         run(conn, f"git clone {repo} {config.domain} -b {config.branch}")
 
 
@@ -997,16 +1009,23 @@ def _deploy_sync_origin_url(ctx, conn):
     run(conn, f"git remote set-url origin {url}")
 
 
+def _deploy_git():
+    """Update the Git checkout; the only part of the deployment which
+    forwards the agent"""
+    with _git_connection() as conn, conn.cd(config.domain):
+        run(conn, "git fetch origin")
+        run(conn, f"git checkout {config.branch}")
+
+        result = run(conn, "git status --porcelain", hide=True).stdout.strip()
+        if result:
+            terminate("Terminating because of uncommitted changes on server")
+
+        run(conn, f"git reset --hard origin/{config.branch}")
+        run(conn, "git submodule update --init")
+
+
 def _deploy_django(conn):
-    run(conn, "git fetch origin")
-    run(conn, f"git checkout {config.branch}")
-
-    result = run(conn, "git status --porcelain", hide=True).stdout.strip()
-    if result:
-        terminate("Terminating because of uncommitted changes on server")
-
-    run(conn, f"git reset --hard origin/{config.branch}")
-    run(conn, "git submodule update --init")
+    _deploy_git()
     skip = "".join(
         f"-path {path} -prune -o "
         for path in ["./venv", "./static", "./media", "./.git", "./node_modules"]

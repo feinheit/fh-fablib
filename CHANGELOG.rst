@@ -5,6 +5,15 @@ Change log
 Next version
 ~~~~~~~~~~~~
 
+- Stopped forwarding the SSH agent by default. Previously every
+  ``Connection`` forwarded it, so root on the server (or any code running
+  there as our user, e.g. package install scripts during ``uv sync``)
+  could use our keys to log in elsewhere or sign commits for the whole
+  session. Now only the Git commands of ``deploy`` and ``nine-checkout``
+  use a short-lived connection which forwards the agent
+  (``_git_connection()``, ``_deploy_git()``). Custom tasks which run Git
+  commands against the remote repository on the server have to use
+  ``fl._git_connection()`` or pass ``forward_agent=True``.
 - Stopped injecting core-js polyfills in the rspack library's swc rules. The
   ``browserslist:defaults`` target doesn't need them, projects don't install
   core-js, and rspack 2.3.4 started adding imports (even for
