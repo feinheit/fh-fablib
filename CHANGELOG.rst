@@ -5,6 +5,9 @@ Change log
 Next version
 ~~~~~~~~~~~~
 
+1.0.20261203
+~~~~~~~~~~~~
+
 - Removed the automatic dotfile updates. ``fl.require()`` used to rewrite
   the version in ``fabfile.py`` and copy ``rspack.library.js`` and
   ``.editorconfig`` into the project whenever fh-fablib was newer, without
