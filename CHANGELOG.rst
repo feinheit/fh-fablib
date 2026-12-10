@@ -5,6 +5,9 @@ Change log
 Next version
 ~~~~~~~~~~~~
 
+1.0.20261210
+~~~~~~~~~~~~
+
 - Restored the automatic update of the version in ``fl.require()`` in
   ``fabfile.py`` when fh-fablib is newer, which 1.0.20261203 removed
   together with the dotfile updates. The dotfiles are still left alone.
