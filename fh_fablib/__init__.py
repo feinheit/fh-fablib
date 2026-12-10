@@ -1208,7 +1208,8 @@ def _commit_merge_migrations(ctx, *, post_deploy):
     auto_shortflags=False,
     help={
         "branch": "The integration branch, a key of the rebuild configuration",
-        "detach": "Check out a detached HEAD instead of resetting the branch",
+        "detach": "Check out a detached HEAD instead of resetting the branch"
+        " (defaults to the rebuild_detach configuration value)",
         "post-deploy": "Mark merge migrations as post-deployment, yes or no"
         " (defaults to yes if the project depends on django-syzygy)",
     },
@@ -1221,7 +1222,7 @@ def rebuild(ctx, branch, detach=False, post_deploy=None):
     post_deploy = _uses_syzygy() if post_deploy is None else _bool(post_deploy)
 
     _git(ctx, "fetch --prune origin", hide=False)
-    if detach:
+    if detach or config.__dict__.get("rebuild_detach"):
         _git(ctx, f"checkout -f --detach origin/{base}", hide=False)
     else:
         _git(ctx, f"checkout -f --no-track -B {branch} origin/{base}~0", hide=False)

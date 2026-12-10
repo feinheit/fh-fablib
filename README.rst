@@ -203,9 +203,10 @@ A branch list contains one ``git for-each-ref`` pattern per line, e.g.
   the end. New merge migrations are committed; if the project depends on
   django-syzygy they are marked ``Stage.POST_DEPLOY`` first, because
   syzygy would otherwise treat them as pre-deployment migrations
-  (``--post-deploy=no`` turns that off). ``--detach`` checks out a detached
-  HEAD instead of resetting the branch. Commits made on the branch itself
-  are lost!
+  (``--post-deploy=no`` turns that off). ``--detach`` (or
+  ``rebuild_detach=True`` in the configuration) checks out a detached HEAD
+  instead of resetting the branch. Commits made on the branch itself are
+  lost!
 - ``prune-branchlists``: Remove the branches which have been merged into
   ``origin/<rebuild_base>`` from all branch lists. Patterns (``*``, ``?``,
   ``[``) and long-lived ``.../0-...`` branches are kept.
