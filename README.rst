@@ -175,6 +175,42 @@ Available tasks
 - ``nine-vhost``: Create a virtual host using nine-manage-vhosts
 
 
+``fh_fablib.REBUILD``
+~~~~~~~~~~~~~~~~~~~~~
+
+Integration branches such as ``stage`` or ``preproduction`` which are
+rebuilt from the base branch plus the feature branches listed in text
+files. Configure them in ``fabfile.py``:
+
+.. code-block:: python
+
+    fl.config.update(
+        rebuild_base="production",  # Defaults to config.branch
+        rebuild={
+            "preproduction": ["scripts/preproduction.txt"],
+            "stage": ["scripts/preproduction.txt", "scripts/stage.txt"],
+        },
+    )
+
+    ns = fl.Collection(*fl.GENERAL, *fl.REBUILD, ...)
+
+A branch list contains one ``git for-each-ref`` pattern per line, e.g.
+``refs/remotes/origin/mk/some-feature`` or ``refs/remotes/origin/mk/*``.
+
+- ``rebuild <branch>``: Fetch ``origin``, reset the branch to
+  ``origin/<rebuild_base>`` and merge the branches from its lists which
+  aren't merged yet. Branches which conflict are skipped and reported at
+  the end. New merge migrations are committed; if the project depends on
+  django-syzygy they are marked ``Stage.POST_DEPLOY`` first, because
+  syzygy would otherwise treat them as pre-deployment migrations
+  (``--post-deploy=no`` turns that off). ``--detach`` checks out a detached
+  HEAD instead of resetting the branch. Commits made on the branch itself
+  are lost!
+- ``prune-branchlists``: Remove the branches which have been merged into
+  ``origin/<rebuild_base>`` from all branch lists. Patterns (``*``, ``?``,
+  ``[``) and long-lived ``.../0-...`` branches are kept.
+
+
 Building blocks
 ===============
 

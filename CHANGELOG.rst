@@ -8,6 +8,14 @@ Next version
 - Restored the automatic update of the version in ``fl.require()`` in
   ``fabfile.py`` when fh-fablib is newer, which 1.0.20261203 removed
   together with the dotfile updates. The dotfiles are still left alone.
+- Added ``fl rebuild <branch>`` and ``fl prune-branchlists`` (in
+  ``fl.REBUILD``) which replace the ``scripts/_rebuild.py`` and
+  ``scripts/_prune.py`` copies in projects. The integration branches and
+  their branch lists are configured with ``rebuild`` and ``rebuild_base``.
+  Unlike the scripts, the rebuild doesn't merge branches twice when they are
+  listed in several files, lists the skipped branches at the end, and
+  always commits the merge migrations (marked as post-deployment if the
+  project uses django-syzygy).
 
 1.0.20261203
 ~~~~~~~~~~~~
