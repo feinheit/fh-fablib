@@ -12,7 +12,7 @@ then
 fi
 
 set -x
-sed -i -e 's/fl.require(".*")/fl.require("'$VERSION'")/' README.rst
+sed -i.bak 's/fl.require(".*")/fl.require("'$VERSION'")/' README.rst && rm README.rst.bak
 uvx hatch version $VERSION
 git commit -a -m "fh-fablib $VERSION"
 git tag -m "fh-fablib $VERSION" "$VERSION"
