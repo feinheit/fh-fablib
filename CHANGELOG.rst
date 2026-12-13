@@ -5,6 +5,13 @@ Change log
 Next version
 ~~~~~~~~~~~~
 
+- Fixed ``fl dev``, ``fl update`` and other concurrent commands leaving
+  processes running on systems without systemd (macOS) after Ctrl-C. Only
+  the jobs' direct children were killed, so e.g. the Python process under
+  ``uv run`` and runserver's reloader child kept running and held their
+  ports. Each job now runs in its own process group; the whole groups get
+  SIGTERM, and SIGKILL after five seconds.
+
 1.0.20261210
 ~~~~~~~~~~~~
 

@@ -304,21 +304,50 @@ wait
 
 def _concurrently_bash(ctx, jobs):
     """Fallback bash implementation for systems without systemd"""
+    # Every job runs in its own process group (set -m), and the trap
+    # signals whole groups: killing only the direct children (pkill -P $$)
+    # left their children (`uv run` -> python -> runserver's reloader
+    # child, `mise x` -> yarn -> node) running and holding their ports.
+    # Background jobs of a non-interactive shell without job control also
+    # ignore SIGINT, so they never saw Ctrl-C themselves.
     with tempfile.NamedTemporaryFile("w+", prefix="fl.", suffix=".sh") as f:
         jobs = "\n".join(f"{job} &" for job in jobs)
-        # See https://stackoverflow.com/a/53982330
         f.write(
             f"""\
-trap 'pkill -9 -P $$' SIGINT SIGTERM
+pids=()
+
+cleanup() {{
+    {{ set +ex; }} 2>/dev/null
+    trap - EXIT
+    trap '' INT TERM HUP
+    for pid in "${{pids[@]}}"; do kill -TERM -- "-$pid" 2>/dev/null; done
+    for _ in 1 2 3 4 5 6 7 8 9 10; do
+        alive=
+        for pid in "${{pids[@]}}"; do
+            kill -0 -- "-$pid" 2>/dev/null && alive=1
+        done
+        [ -z "$alive" ] && break
+        sleep 0.5
+    done
+    for pid in "${{pids[@]}}"; do kill -KILL -- "-$pid" 2>/dev/null; done
+}}
+
+trap 'cleanup; exit 130' INT
+trap 'cleanup; exit 143' TERM HUP
+trap cleanup EXIT
 
 export PYTHONWARNINGS=always
 export PYTHONUNBUFFERED=yes
 
+set -m
 set -ex
 {jobs}
 {{ set +x; }} 2>/dev/null
+pids=($(jobs -p))
 
-for job in $(jobs -p); do wait $job; done
+status=0
+for pid in "${{pids[@]}}"; do wait "$pid" || status=$?; done
+exit $status
 """
         )
         f.flush()
