@@ -40,7 +40,9 @@ Usage
    ``docs/modernisierung.md`` next to them. Please contribute improvements
    to the templates back there.
 
-5. Run ``fl --list`` to get a list of commands.
+5. Run ``fl --list`` to get a list of commands and ``fl <command> --help`` for
+   the arguments of a command. Several commands can be run at once, e.g.
+   ``fl update reset-pw``.
 
 
 Configuration values
@@ -79,6 +81,27 @@ restarted after deployment. A custom ``deploy`` task follows:
             fl.run(conn, "systemctl --user restart other.service")
 
     ns.add_task(deploy)
+
+The first argument of tasks is a context which is passed on to other tasks and
+to ``fl.run_local(ctx, command)``. ``with ctx.cd(path):`` changes the directory
+for commands. Arguments without a default are positional on the command line,
+arguments with a default are options:
+
+.. code-block:: python
+
+    @fl.task(help={"fast": "Skip the build"})
+    def publish(ctx, folder, fast=False, port=8000):
+        """Publish a folder"""
+
+This is run using ``fl publish some/folder --fast --port 8001``. ``fl.task``
+also accepts ``name``, ``aliases``, ``positional`` (positional arguments
+including those with a default), ``iterable`` (options which can be repeated)
+and ``optional`` (options with an optional value, ``--pr`` or ``--pr=title``).
+There are no short options.
+
+The output of commands goes directly to the terminal. Use ``hide=True`` to
+capture it: ``fl.run_local(ctx, "git status", hide=True).stdout``. A failing
+command stops everything unless ``warn=True`` is used.
 
 .. note::
 
