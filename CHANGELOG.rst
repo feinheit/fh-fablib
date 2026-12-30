@@ -5,6 +5,19 @@ Change log
 Next version
 ~~~~~~~~~~~~
 
+- **Backwards incompatible:** Replaced invoke's command line with one based on
+  click, and dropped the dependency on fabric and invoke. Fabfiles have to
+  import ``task`` from ``fh_fablib`` instead of ``fabric``. Existing tasks,
+  collections, environments and running several tasks at once work as before,
+  with a few differences:
+
+  - There are no short options (``-f``) anymore, ``auto_shortflags`` is ignored.
+  - Positional arguments can't be passed by name (``--app=...``) anymore.
+  - Positional arguments may have a default if they are listed in
+    ``positional``.
+  - Options with an optional value only accept it after an equals sign
+    (``--pr=title``).
+  - The arguments of all tasks are checked before the first one runs.
 - Commands are now run using ``subprocess`` and the system's ``ssh`` instead of
   invoke's and fabric's runners. This removes the monkey patch for invoke's
   "buffer overflow" crashes. ``~/.ssh/config`` and ``known_hosts`` now apply to

@@ -16,12 +16,12 @@ classifiers = [
     "License :: OSI Approved :: BSD License",
 ]
 dependencies = [
-    "fabric>=3",
+    "click>=8.1",
     "speckenv>=6.2",
 ]
 
 [project.scripts]
-fl = "fabric.main:program.run"
+fl = "fh_fablib.cli:main"
 
 [project.urls]
 Homepage = "https://github.com/feinheit/fh-fablib/"
@@ -74,7 +74,7 @@ extend-ignore = [
   "B905",
   # No line length errors
   "E501",
-  # Fabric/invoke do not support keyword-only arguments unfortunately
+  # Tasks often have boolean options
   "FBT002",
 ]
 
@@ -89,6 +89,9 @@ max-complexity = 15
 "tests/*" = [
   # Magic values are fine in tests
   "PLR2004",
+  # Tasks may have many arguments
+  "PLR0913",
+  "PLR0917",
 ]
 "*/migrat*/*" = [
   # Allow using PascalCase model names in migrations

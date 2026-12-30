@@ -12,10 +12,9 @@ import warnings
 from pathlib import Path
 
 import speckenv
-from fabric import task
-from invoke import Collection  # noqa: F401
 from speckenv_django import django_database_url
 
+from fh_fablib.cli import Collection, find_fabfile, task  # noqa: F401
 from fh_fablib.extract_js_gettext_strings import generate_strings
 from fh_fablib.runner import CommandFailed, Connection, Context, run_bash  # noqa: F401
 
@@ -79,11 +78,8 @@ def _find_base():
             frame = frame.f_back
     finally:
         del frame
-    cwd = Path.cwd()
-    for path in (cwd, *cwd.parents):
-        if (path / "fabfile.py").is_file():
-            return path
-    return cwd
+    fabfile = find_fabfile()
+    return fabfile.parent if fabfile else Path.cwd()
 
 
 def require(version):
